@@ -505,7 +505,7 @@ public sealed class ManualRunTests
         {
             var workspace = ArtifactStoreTests.Workspace();
             var dll = Path.Combine(workspace, "WorldSim.ScenarioRunner", "bin", "Debug", "net8.0", "WorldSim.ScenarioRunner.dll");
-            Assert.True(File.Exists(dll), "Build the ScenarioRunner DLL once before focused Lab tests; no simulation is launched.");
+            Assert.True(File.Exists(dll), "The declared Debug ScenarioRunner build dependency did not produce its assembly.");
             Manager = new ManualRunManager(workspace, Root, dll, Runner, beforePublication);
             Store = new ArtifactStore(workspace, [Manager.PublishedRoot]);
             Manager.AttachStore(Store);

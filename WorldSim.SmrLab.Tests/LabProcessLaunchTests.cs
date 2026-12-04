@@ -9,9 +9,6 @@ namespace WorldSim.SmrLab.Tests;
 
 public sealed class LabProcessLaunchTests
 {
-    private const string Old = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-001";
-    private const string New = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-wave10-001";
-
     [Fact]
     public async Task DirectDll_FromOwnCheckout_ServesBothRealBundlesWhileChildIsAlive()
     {
@@ -130,7 +127,7 @@ public sealed class LabProcessLaunchTests
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
-        foreach (var argument in new[] { dll, "--root", Old, "--root", New, "--port", port.ToString() })
+        foreach (var argument in new[] { dll, "--root", ArtifactStoreTests.Old, "--root", ArtifactStoreTests.New, "--port", port.ToString() })
             info.ArgumentList.Add(argument);
         var process = Process.Start(info) ?? throw new XunitException("Lab child process did not start.");
         return new OwnedLabProcess(process, port);

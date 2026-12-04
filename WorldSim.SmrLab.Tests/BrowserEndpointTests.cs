@@ -9,9 +9,7 @@ public sealed class BrowserEndpointTests
     [Fact]
     public async Task LoopbackBrowser_ListsRealBundlesExposesTimelineComparisonAndReport()
     {
-        const string old = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-001";
-        const string newer = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-wave10-001";
-        var store = new ArtifactStore(ArtifactStoreTests.Workspace(), [old, newer]);
+        var store = new ArtifactStore(ArtifactStoreTests.Workspace(), [ArtifactStoreTests.Old, ArtifactStoreTests.New]);
         await using var app = LabHost.Create(store, port: 0);
         await app.StartAsync();
         using var client = new HttpClient { BaseAddress = new Uri(LabHost.BoundAddress(app)) };

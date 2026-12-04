@@ -6,8 +6,15 @@ namespace WorldSim.SmrLab.Tests;
 
 public sealed class ArtifactStoreTests
 {
-    private const string Old = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-001";
-    private const string New = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-wave10-001";
+    internal static string Old => SmokeBundle("all-around-smoke-001");
+    internal static string New => SmokeBundle("all-around-smoke-wave10-001");
+
+    private static string SmokeBundle(string name)
+    {
+        var root = Environment.GetEnvironmentVariable("WORLDSIM_SMR_TEST_FIXTURE_ROOT")
+            ?? Path.Combine(Workspace(), ".artifacts", "smr");
+        return Path.Combine(root, name);
+    }
 
     [Fact]
     public void RealOldAndNewBundles_ImportAllRunsAndSourceSamples()
