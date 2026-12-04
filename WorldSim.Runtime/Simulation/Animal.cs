@@ -362,6 +362,8 @@ public sealed class Predator : Animal
 
     // Mild nerf so herbivores do not collapse too early.
     private const double CaptureSuccessChance = 0.65;
+    private const float FeedingRestSeconds = 1f;
+    private float _feedingRestRemaining;
     private const float MaxAgeYears = 95f;
 
     private float _hp = 40f;
@@ -416,6 +418,18 @@ public sealed class Predator : Animal
             return;
         }
 
+        _feedingRestRemaining = Math.Max(0f, _feedingRestRemaining - Math.Max(0f, dt));
+        if (_feedingRestRemaining == 0f &&
+            AnimalLifecycleModel.PredatorMaxEnergy - Energy >= AnimalLifecycleModel.PredatorCaptureEnergyGain)
+        {
+            Forage(w);
+        }
+
+        TryReproduce(w);
+    }
+
+    private void Forage(World w)
+    {
         // Seek nearest herbivore in vision
         Herbivore? nearestPrey = null;
         int best = int.MaxValue;
@@ -443,6 +457,7 @@ public sealed class Predator : Animal
             {
                 nearestPrey.IsAlive = false; // prey is removed by World after updates
                 Energy = AnimalLifecycleModel.ApplyPredatorCaptureGain(Energy);
+                _feedingRestRemaining = FeedingRestSeconds;
                 StarvationPressure = 0f;
                 w.ReportMeatFromHunt(1);
             }
@@ -459,8 +474,6 @@ public sealed class Predator : Animal
                 RandomStep(w, Speed);
             }
         }
-
-        TryReproduce(w);
     }
 
     private bool TryHarassNearbyPerson(World w)
