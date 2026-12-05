@@ -18,6 +18,9 @@
     </PackageReference>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../WorldSim.SmrLab/WorldSim.SmrLab.csproj" />
+    <!-- The manual-run contract accepts the real runner from this checkout's Debug output. -->
+    <ProjectReference Include="../WorldSim.ScenarioRunner/WorldSim.ScenarioRunner.csproj"
+                      ReferenceOutputAssembly="false" AdditionalProperties="Configuration=Debug" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

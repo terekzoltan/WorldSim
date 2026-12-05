@@ -80,13 +80,17 @@ public sealed class Wave10MultiFrontWarTests
         var runtime = CreateRuntime(new QueuedLaunchStrategist(
             Faction.Obsidari,
             ((int)Faction.Sylvars, GetColony(GetWorld(CreateRuntime()), Faction.Sylvars).Id, 2),
-            ((int)Faction.Aetheri, GetColony(GetWorld(CreateRuntime()), Faction.Aetheri).Id, 1)));
+            ((int)Faction.Aetheri, GetColony(GetWorld(CreateRuntime()), Faction.Aetheri).Id, 1)), initialPopulation: 12);
         EnableDiplomacyAndCombat(runtime);
         PrepareEligibleWarriors(runtime, Faction.Obsidari, count: 3);
         DeclareWarWithIntel(runtime, Faction.Obsidari, Faction.Sylvars);
         DeclareWarWithIntel(runtime, Faction.Obsidari, Faction.Aetheri);
 
         AdvanceToNextCadence(runtime);
+        // Assembly assigns one person per tick. Both must be in the first front before the next launch.
+        runtime.AdvanceTick(0f);
+        var firstFront = Assert.Single(runtime.Campaigns, campaign => campaign.OwnerFaction == Faction.Obsidari);
+        Assert.Equal(2, firstFront.Army.AssignedMemberCount);
         AddActionableScoutIntel(runtime, Faction.Obsidari, Faction.Aetheri);
         AdvanceToNextCadence(runtime);
 
@@ -164,11 +168,11 @@ public sealed class Wave10MultiFrontWarTests
         Assert.Equal(0, runtime.CampaignLogisticsCounters.CampaignLaunchBlockedByCap);
     }
 
-    private static SimulationRuntime CreateRuntime(ICampaignStrategist? strategist = null)
+    private static SimulationRuntime CreateRuntime(ICampaignStrategist? strategist = null, int initialPopulation = 32)
     {
         var repoRoot = FindRepoRoot();
         var techPath = Path.Combine(repoRoot, "Tech", "technologies.json");
-        return new SimulationRuntime(32, 32, 32, techPath, aiOptions: null, randomSeed: 9601, campaignStrategist: strategist);
+        return new SimulationRuntime(32, 32, initialPopulation, techPath, aiOptions: null, randomSeed: 9601, campaignStrategist: strategist);
     }
 
     private static void EnableDiplomacyAndCombat(SimulationRuntime runtime)

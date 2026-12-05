@@ -1251,14 +1251,14 @@ static ScenarioWave10TelemetrySnapshot BuildMultiFrontBoundedTelemetry(ScenarioC
         _ = CreatePreparedProbeCampaign(runtime, Faction.Obsidari, Faction.Sylvars, carriedFoodPerCandidate: 2);
         _ = CreatePreparedProbeCampaign(runtime, Faction.Sylvars, Faction.Chirita, carriedFoodPerCandidate: 2);
     }
+    // The setup can open two fronts for one owner and reject a third launch.
+    // Keep that instant together: individual campaigns may resolve before the horizon.
+    var setup = CaptureSnapshot($"prepared state at tick {runtime.Tick} does not establish that both fronts persist");
     AdvanceRuntime(runtime, config, minimumTicks: 120);
-    var telemetry = runtime.BuildScenarioWave10TelemetrySnapshot(
-        config.Wave10Scenario,
-        ScenarioWave10Evidence.ProofTypeDeterministicProbe,
-        ScenarioWave10Evidence.EvidenceStatusPositive,
-        ScenarioWave10Evidence.TimelineSemanticsNotTickSampled,
-        ScenarioWave10Evidence.ReasonNone,
-        new[] { "deterministic active multi-front probe is not organic launch proof" });
+    if (HasActiveMultiFrontProof(setup))
+        return setup;
+
+    var telemetry = CaptureSnapshot($"end-of-probe state at tick {runtime.Tick} does not establish earlier concurrency");
 
     return HasActiveMultiFrontProof(telemetry) || HasMultiFrontBoundProof(telemetry)
         ? telemetry
@@ -1270,6 +1270,15 @@ static ScenarioWave10TelemetrySnapshot BuildMultiFrontBoundedTelemetry(ScenarioC
                 "multi-front active campaign or cap/bound proof was not reproduced without gameplay policy changes",
                 "route: Step10C-B runtime multi-front evidence follow-up")
         };
+
+    ScenarioWave10TelemetrySnapshot CaptureSnapshot(string limit)
+        => runtime.BuildScenarioWave10TelemetrySnapshot(
+            config.Wave10Scenario,
+            ScenarioWave10Evidence.ProofTypeDeterministicProbe,
+            ScenarioWave10Evidence.EvidenceStatusPositive,
+            ScenarioWave10Evidence.TimelineSemanticsNotTickSampled,
+            ScenarioWave10Evidence.ReasonNone,
+            new[] { "deterministic active multi-front probe is not organic launch proof", limit });
 }
 
 static ScenarioWave10TelemetrySnapshot BuildCampaignSiegeResolutionTelemetry(ScenarioConfig config, NpcPlannerMode planner, int seed)

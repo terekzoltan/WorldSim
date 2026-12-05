@@ -6,13 +6,20 @@ namespace WorldSim.SmrLab.Tests;
 
 public sealed class ArtifactStoreTests
 {
-    private const string Old = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-001";
-    private const string New = "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-wave10-001";
+    internal static string Old => SmokeBundle("all-around-smoke-001");
+    internal static string New => SmokeBundle("all-around-smoke-wave10-001");
+
+    private static string SmokeBundle(string name)
+    {
+        var root = Environment.GetEnvironmentVariable("WORLDSIM_SMR_TEST_FIXTURE_ROOT")
+            ?? Path.Combine(Workspace(), "WorldSim.SmrLab.Tests", "Fixtures", "smr");
+        return Path.Combine(root, name);
+    }
 
     [Fact]
     public void RealOldAndNewBundles_ImportAllRunsAndSourceSamples()
     {
-        // Approved read-only fixture roots; no ScenarioRunner invocation or fixture copying.
+        // CI uses retained field projections; the explicit fixture root exercises the full originals.
         Assert.True(File.Exists(Path.Combine(Old, "manifest.json")) && File.Exists(Path.Combine(Old, "drilldown", "index.json")));
         Assert.True(File.Exists(Path.Combine(New, "manifest.json")) && File.Exists(Path.Combine(New, "drilldown", "index.json")));
         var store = new ArtifactStore(Workspace(), [Old, New]);

@@ -1,0 +1,11 @@
+{"runs":[
+  {"configName":"default","plannerMode":"Simple","seed":101},
+  {"configName":"default","plannerMode":"Simple","seed":202},
+  {"configName":"default","plannerMode":"Simple","seed":303},
+  {"configName":"default","plannerMode":"Goap","seed":101,"width":64,"visualLane":"Headless","enableSiege":true},
+  {"configName":"default","plannerMode":"Goap","seed":202},
+  {"configName":"default","plannerMode":"Goap","seed":303},
+  {"configName":"default","plannerMode":"Htn","seed":101},
+  {"configName":"default","plannerMode":"Htn","seed":202},
+  {"configName":"default","plannerMode":"Htn","seed":303}
+]}

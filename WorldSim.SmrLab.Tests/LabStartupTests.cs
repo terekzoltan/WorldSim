@@ -18,8 +18,8 @@ public sealed class LabStartupTests
         Assert.Equal(workspace, LabStartup.ValidateWorkspace(workspace, CurrentBuildAssembly()));
         var store = new ArtifactStore(workspace,
         [
-            "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-001",
-            "C:/EGYETEM/FUNSTUFF/WorldSim/.artifacts/smr/all-around-smoke-wave10-001"
+            ArtifactStoreTests.Old,
+            ArtifactStoreTests.New
         ]);
         Assert.Equal(new[] { 27, 9 }, store.ListBundles().Select(bundle => bundle.Runs.Count));
     }
@@ -43,7 +43,7 @@ public sealed class LabStartupTests
         Assert.Throws<InvalidOperationException>(() =>
             LabStartup.ValidateWorkspace(ArtifactStoreTests.Workspace(), assembly));
         Assert.Throws<InvalidOperationException>(() =>
-            LabStartup.ValidateWorkspace("C:/EGYETEM/FUNSTUFF/WorldSim", assembly));
+            LabStartup.ValidateWorkspace(Path.GetTempPath(), assembly));
         var wrongProject = fixture.CreateDirectory("another-project");
         Assert.Throws<InvalidOperationException>(() => LabStartup.ValidateWorkspace(wrongProject, assembly));
         var lookalikeBuild = Path.Combine(moved, "OtherProject", "bin", "Debug", "net8.0");
@@ -54,10 +54,12 @@ public sealed class LabStartupTests
     }
 
     [Theory]
-    [InlineData("C:/EGYETEM/FUNSTUFF/WorldSim")]
-    [InlineData("C:/Users/ASUS/AppData/Local/Temp/opencode")]
-    public void HomeOrForeignCwd_IsRejectedAgainstActualBuild(string path)
+    [InlineData("session-home")]
+    [InlineData("other-project")]
+    public void HomeOrForeignCwd_IsRejectedAgainstActualBuild(string name)
     {
+        using var fixture = new ArtifactStoreTests.SyntheticFixture();
+        var path = fixture.CreateDirectory(name);
         var error = Assert.Throws<InvalidOperationException>(() =>
             LabStartup.ValidateWorkspace(path, CurrentBuildAssembly()));
         Assert.Contains("own inferred checkout", error.Message);

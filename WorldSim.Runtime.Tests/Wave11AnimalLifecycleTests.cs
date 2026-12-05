@@ -271,6 +271,70 @@ public sealed class Wave11AnimalLifecycleTests
     }
 
     [Fact]
+    public void SuccessfulCapture_StartsOneSecondOfStationaryFeeding()
+    {
+        var world = CreateControlledWorld(seed: 11214);
+        var pos = FindLandTile(world);
+        var predator = new Predator(pos, new AlwaysCaptureRandom(), energy: 55f, age: 0f);
+        var first = new Herbivore(pos, world.CreateEntityRng());
+        var second = new Herbivore(pos, world.CreateEntityRng());
+        world._animals.AddRange(new Animal[] { predator, first, second });
+
+        predator.Update(world, 0.5f);
+        Assert.False(first.IsAlive);
+        predator.Update(world, 0f);
+        Assert.True(second.IsAlive);
+        predator.Update(world, 0.75f);
+        Assert.Equal(pos, predator.Pos);
+        Assert.True(second.IsAlive);
+        predator.Update(world, -1f);
+        predator.Update(world, 0.25f);
+        Assert.False(second.IsAlive);
+        Assert.Equal(89.5f, predator.Energy);
+    }
+
+    [Fact]
+    public void RestingPredator_RemainsOnItsTileWhileOtherPreyIsInReach()
+    {
+        var world = CreateControlledWorld(seed: 11214);
+        var pos = FindLandTileWithNeighbor(world);
+        var neighbor = new[] { (pos.x + 1, pos.y), (pos.x - 1, pos.y), (pos.x, pos.y + 1), (pos.x, pos.y - 1) }
+            .First(tile => !world.IsMovementBlocked(tile.Item1, tile.Item2, moverColonyId: -1));
+        var predator = new Predator(pos, new AlwaysCaptureRandom(), energy: 55f, age: 0f);
+        var meal = new Herbivore(pos, world.CreateEntityRng());
+        var nearby = new Herbivore(neighbor, world.CreateEntityRng());
+        world._animals.AddRange(new Animal[] { predator, meal, nearby });
+
+        predator.Update(world, 0f);
+        Assert.False(meal.IsAlive);
+        predator.Update(world, 0.25f);
+        predator.Update(world, 0.25f);
+        Assert.Equal(pos, predator.Pos);
+        Assert.True(nearby.IsAlive);
+        predator.Update(world, 0.5f);
+        predator.Update(world, 0f);
+        Assert.Equal(neighbor, predator.Pos);
+        Assert.False(nearby.IsAlive);
+    }
+
+    [Fact]
+    public void Predator_ResumesHuntingWhenEnergyHasRoomForAFullMeal()
+    {
+        var world = CreateControlledWorld(seed: 11214);
+        var pos = FindLandTile(world);
+        var predator = new Predator(pos, new AlwaysCaptureRandom(), energy: 103f, age: 0f);
+        var prey = new Herbivore(pos, world.CreateEntityRng());
+        world._animals.AddRange(new Animal[] { predator, prey });
+
+        predator.Update(world, 0.5f);
+        Assert.True(prey.IsAlive);
+        Assert.Equal(pos, predator.Pos);
+        predator.Update(world, 0.5f);
+        Assert.False(prey.IsAlive);
+        Assert.Equal(AnimalLifecycleModel.PredatorMaxEnergy, predator.Energy);
+    }
+
+    [Fact]
     public void PredatorStarvation_KillsAndIncrementsLifecycleCounter()
     {
         var world = CreateControlledWorld(seed: 11215);
