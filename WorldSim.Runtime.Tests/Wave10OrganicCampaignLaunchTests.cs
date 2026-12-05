@@ -296,7 +296,9 @@ public sealed class Wave10OrganicCampaignLaunchTests
     {
         var runtime = CreateRuntime();
         EnableDiplomacyAndCombat(runtime);
-        AdvanceTicks(runtime, OrganicCampaignCadenceTicks);
+        // Evaluate the initial neutral world before simulated border pressure can create targets.
+        SetRuntimeTick(runtime, OrganicCampaignCadenceTicks);
+        PrepareEligibleCampaignMembers(runtime, Faction.Chirita, count: 2);
 
         runtime.AdvanceTick(0f);
 
@@ -309,6 +311,8 @@ public sealed class Wave10OrganicCampaignLaunchTests
             runtimeSource: ScenarioWave10Evidence.RuntimeSourceMainWorldRun)
             .OrganicLaunchDiagnostics;
         Assert.Equal(1, diagnostics.EvaluationTickCount);
+        Assert.True(diagnostics.LastAvailableWarriors > 0);
+        Assert.Equal(0, diagnostics.LastTargetOptionCount);
         Assert.False(diagnostics.HasLastBestCandidateScore);
         Assert.Equal(0f, diagnostics.LastBestPressureScore);
         Assert.Equal(0f, diagnostics.LastBestAdvantageScore);
@@ -460,7 +464,8 @@ public sealed class Wave10OrganicCampaignLaunchTests
     [Fact]
     public void OrganicCampaign_WarMobilizationIsIdempotentAcrossCadences()
     {
-        var runtime = CreateRuntime();
+        // Leave the mobilized warriors at home so both cadences see the same roster.
+        var runtime = CreateRuntime(new RecordingStrategist());
         EnableDiplomacyAndCombat(runtime);
         SetRuntimeTick(runtime, OrganicCampaignCadenceTicks);
         runtime.DeclareWar(Faction.Obsidari, Faction.Aetheri, "organic f2-a idempotency test");
@@ -470,6 +475,7 @@ public sealed class Wave10OrganicCampaignLaunchTests
         AdvanceTicks(runtime, OrganicCampaignCadenceTicks);
         var afterSecondCadence = CountHomeWarriorRoles(runtime, Faction.Obsidari);
 
+        Assert.Empty(runtime.Campaigns);
         Assert.True(afterFirstCadence >= 2);
         Assert.Equal(afterFirstCadence, afterSecondCadence);
     }
